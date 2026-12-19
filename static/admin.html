@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/admin.js" defer></script>
+</head>
+<body>
+<main class="wide">
+  <header>
+    <div>
+      <h1>Dashboard</h1>
+      <p class="muted" id="status" role="status">Connecting…</p>
+    </div>
+    <button id="logout" class="secondary">Log out</button>
+  </header>
+  <dl class="stats">
+    <div><dt>Logged in now</dt><dd id="online">–</dd></div>
+    <div><dt>Total sign-ups</dt><dd id="signups">–</dd></div>
+    <div><dt>Sign-ups today</dt><dd id="signups_today">–</dd></div>
+  </dl>
+  <h2>People</h2>
+  <div class="table" tabindex="0" role="region" aria-label="People">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Signed up</th><th>Last login</th></tr></thead>
+      <tbody id="users"></tbody>
+    </table>
+  </div>
+  <p class="muted" id="note"></p>
+</main>
+</body>
+</html>
