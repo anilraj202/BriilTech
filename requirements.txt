@@ -1,0 +1,9 @@
+# The app runs on Python 3.12 and uses only the standard library,
+# so there is nothing to install for the default SQLite setup.
+
+# Optional test runner (the tests also run with: python -m unittest)
+# pytest
+
+# For later, when postgres.py / mongo.py are implemented:
+# psycopg[binary]
+# pymongo
