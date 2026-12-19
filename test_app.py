@@ -23,8 +23,8 @@ class SiteTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         app.init_db()
-        cls.server = app.Server(("127.0.0.1", 0), app.Handler)
-        app.BASE_URL = f"http://127.0.0.1:{cls.server.server_port}"
+        cls.server = app.Server(("0.0.0.0", 0), app.Handler)
+        app.BASE_URL = f"http://0.0.0.0:{cls.server.server_port}"
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
     @classmethod
@@ -37,7 +37,7 @@ class SiteTest(unittest.TestCase):
             con.execute("DELETE FROM users")
 
     def call(self, method, path, cookie="", **headers):
-        con = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=10)
+        con = http.client.HTTPConnection("0.0.0.0", self.server.server_port, timeout=10)
         self.addCleanup(con.close)
         con.request(method, path, headers={"Cookie": cookie, **headers})
         res = con.getresponse()
