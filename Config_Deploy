@@ -1,0 +1,67 @@
+BrillTech: Render + Google Cloud Setup 
+
+Simple configuration guide | Python app.py with Google sign-in 
+
+1. Deploy on Render 
+
+Create a Web Service in Render and connect the GitHub repository anilraj202/BriilTech (main branch). 
+
+Set Start Command to: python app.py 
+
+Under Environment, add the values below. Save and deploy. 
+
+Check Logs for “Your service is live” and confirm the exact public URL assigned by Render. 
+
+Variable 
+
+Value / purpose 
+
+BASE_URL 
+
+https://brilltech.onrender.com (only if this is the assigned working URL) 
+
+HOST 
+
+0.0.0.0 
+
+PORT 
+
+10000, or the port configured for this Render service 
+
+GOOGLE_CLIENT_ID 
+
+Client ID from Google Cloud 
+
+GOOGLE_CLIENT_SECRET 
+
+Client secret from Google Cloud 
+
+ADMIN_EMAIL 
+
+Google email address for admin access 
+
+2. Configure Google Cloud 
+
+Open Google Cloud Console and select the existing project prj2. 
+
+Go to Google Auth Platform. Configure Branding / Audience (OAuth consent screen) as needed. 
+
+Under Clients, create an OAuth client of type Web application. 
+
+Set Authorized JavaScript origin to https://brilltech.onrender.com 
+
+Set Authorized redirect URI to https://brilltech.onrender.com/auth/google/callback 
+
+Save, then copy the Client ID and Client Secret to Render environment variables. 
+
+3. Test sign-in 
+
+Open https://brilltech.onrender.com/login and click Continue with Google. The application starts OAuth at /auth/google and receives the callback at /auth/google/callback. The configured admin email goes to /admin; other users go to /. 
+
+Important checks 
+
+Render previously displayed briiltech.onrender.com (different spelling). Use brilltech.onrender.com only if Render actually assigns and serves that hostname. BASE_URL and Google callback must use the same live host. 
+
+The Gemini API key is separate from Google OAuth credentials; do not use it as the Client ID or secret. 
+
+Never put client secrets in source code or screenshots. Render Free local database files may not persist across deployments; use persistent storage for production data. 
