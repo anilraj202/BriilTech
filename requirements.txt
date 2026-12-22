@@ -4,6 +4,9 @@
 # Optional test runner (the tests also run with: python -m unittest)
 # pytest
 
+# For the resume builder (/resume) PDF download; the rest of the app works without it:
+# reportlab>=4.0.0   (or: pip install -r cvLib/requirements.txt)
+
 # For later, when postgres.py / mongo.py are implemented:
 # psycopg[binary]
 # pymongo

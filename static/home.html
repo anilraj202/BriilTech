@@ -7,11 +7,90 @@
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/home.js" defer></script>
 </head>
-<body class="center">
-<main class="card">
-  <h1 id="greeting">Welcome</h1>
-  <p class="muted">You are logged in<span id="email"></span>.</p>
-  <button id="logout">Log out</button>
+<body class="builder">
+<div class="topbar"><div class="topbar-in"><strong class="brand">Resume Builder</strong><span class="muted" id="who"></span><button id="logout" class="secondary">Log out</button></div></div>
+<main class="wide">
+  <header>
+    <div>
+      <h1 id="greeting">Welcome</h1>
+      <p class="muted">Fill in your details and download a polished one-page PDF. <span id="email" hidden></span></p>
+    </div>
+  </header>
+
+  <form id="resume" autocomplete="off">
+    <div class="tools">
+      <label class="button secondary">Import details.md
+        <input type="file" id="import" accept=".md,.txt,text/markdown,text/plain" hidden>
+      </label>
+      <button type="button" id="example" class="secondary">Fill with an example</button>
+      <button type="button" id="clear" class="secondary">Clear</button>
+    </div>
+
+    <section class="panel"><h2><span class="num">1</span>Personal information</h2>
+    <div class="grid">
+      <label>Name <input name="name" required maxlength="2000" placeholder="Asha Rao"></label>
+      <label>Full name <input name="full_name" maxlength="2000" placeholder="Asha K. Rao"></label>
+      <label>Professional title <input name="title" maxlength="2000" placeholder="Senior Software Engineer"></label>
+      <label>Mobile <input name="mobile" maxlength="2000" placeholder="000-000-0000"></label>
+      <label>Email <input name="email" type="email" maxlength="2000" placeholder="asha@example.com"></label>
+      <label>LinkedIn <input name="linkedin" type="url" maxlength="2000" placeholder="https://www.linkedin.com/in/..."></label>
+      <label>LeetCode <input name="leetcode" type="url" maxlength="2000" placeholder="https://leetcode.com/u/..."></label>
+    </div>
+
+    </section>
+    <section class="panel"><h2><span class="num">2</span>Professional summary</h2>
+    <label>A few sentences about you
+      <textarea name="summary" rows="5" maxlength="4000"></textarea></label>
+
+    </section>
+    <section class="panel"><h2><span class="num">3</span>Skills</h2>
+    <p class="muted">One item per line.</p>
+    <div class="grid">
+      <label>Core skills <textarea name="core_skills" rows="6" placeholder="Python (4+ yrs)&#10;SQL"></textarea></label>
+      <label>Libraries and frameworks <textarea name="libraries" rows="6" placeholder="Django, FastAPI"></textarea></label>
+      <label>Tools &amp; CI/CD <textarea name="tools_skills" rows="6" placeholder="Git, GitHub&#10;Jenkins"></textarea></label>
+      <label>Secondary skills <textarea name="secondary_skills" rows="6" placeholder="JavaScript/Node.js"></textarea></label>
+      <label>Certifications <span class="muted">(add a link as “Name: https://…”)</span>
+        <textarea name="certifications" rows="6" placeholder="Cloud Practitioner: https://example.com/cert/123"></textarea></label>
+    </div>
+
+    </section>
+    <section class="panel"><h2><span class="num">4</span>Education</h2>
+    <div id="education"></div>
+    <button type="button" class="secondary" data-add="education">+ Add education</button>
+
+    </section>
+    <section class="panel"><h2><span class="num">5</span>Experience</h2>
+    <p class="muted">Newest first. One achievement per line.</p>
+    <div id="experience"></div>
+    <button type="button" class="secondary" data-add="experience">+ Add job</button>
+
+    </section>
+    <p class="error" id="error" role="alert"></p>
+    <div class="actions"><button type="submit" id="download">Download PDF</button></div>
+  </form>
 </main>
+
+<template id="education-row">
+  <fieldset class="row">
+    <div class="grid">
+      <label>Degree <input data-key="degree" maxlength="2000" placeholder="B.Tech Computer Science"></label>
+      <label>School <input data-key="school" maxlength="2000" placeholder="University name"></label>
+      <label>Years <input data-key="year" maxlength="2000" placeholder="2000 - 2004"></label>
+    </div>
+    <button type="button" class="secondary remove">Remove</button>
+  </fieldset>
+</template>
+<template id="experience-row">
+  <fieldset class="row">
+    <div class="grid">
+      <label>Position <input data-key="position" maxlength="2000" placeholder="Lead Engineer"></label>
+      <label>Company <input data-key="company" maxlength="2000" placeholder="Company name"></label>
+      <label>Dates <input data-key="dates" maxlength="2000" placeholder="Jan 2020 – Present"></label>
+    </div>
+    <label>Achievements <textarea data-key="achievements" rows="4"></textarea></label>
+    <button type="button" class="secondary remove">Remove</button>
+  </fieldset>
+</template>
 </body>
 </html>

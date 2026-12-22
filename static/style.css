@@ -42,3 +42,44 @@ tbody tr:last-child td { border-bottom: 0; }
 th { color: var(--muted); font-size: .875rem; }
 .on { color: var(--accent); font-weight: 600; }
 .off { color: var(--muted); }
+
+/* resume builder */
+.button { display: inline-block; font-weight: 600; text-decoration: none; border: 1px solid var(--muted); border-radius: 6px; padding: 10px 16px; color: var(--text); cursor: pointer; }
+.home-links { display: grid; gap: 10px; margin: 20px 0; }
+.home-links .button { text-align: center; }
+form label { display: block; font-weight: 600; font-size: .9rem; }
+form label .muted { font-weight: 400; }
+input, textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+textarea { resize: vertical; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools .secondary, .tools .button { width: auto; display: inline-block; }
+fieldset.row { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 0 0 12px; background: var(--card); }
+fieldset.row > label { margin-bottom: 12px; }
+fieldset.row .remove { font-size: .875rem; padding: 6px 12px; }
+.actions { margin-top: 24px; max-width: 280px; }
+
+/* resume builder: presentation */
+body.builder { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--bg)) 0, var(--bg) 320px) no-repeat, var(--bg); min-height: 100vh; }
+.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topbar-in { max-width: 960px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+.topbar .brand { font-size: 1.05rem; letter-spacing: .01em; }
+.topbar .brand::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--accent); }
+.topbar .muted { margin-left: auto; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar button { width: auto; padding: 6px 14px; }
+.builder .wide { padding-top: 28px; padding-bottom: 56px; }
+.builder header { margin-bottom: 8px; }
+.builder h1 { font-size: 2rem; letter-spacing: -.01em; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin: 16px 0; box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 6px 20px rgb(0 0 0 / .04); }
+.panel h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1.1rem; }
+.num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: .8rem; font-weight: 700; }
+.panel > .muted { margin: -6px 0 12px; font-size: .9rem; }
+.builder input, .builder textarea { background: var(--bg); border-color: var(--line); transition: border-color .15s, box-shadow .15s; }
+.builder input:focus, .builder textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); background: var(--card); }
+.builder fieldset.row { background: var(--bg); }
+.builder .button, .builder button { transition: filter .15s, transform .05s; }
+.builder button:active { transform: translateY(1px); }
+.tools { margin: 4px 0 0; }
+.actions { position: sticky; bottom: 16px; max-width: none; display: flex; justify-content: flex-end; margin-top: 8px; }
+.actions button { width: auto; min-width: 220px; padding: 12px 28px; font-size: 1.05rem; border-radius: 999px; box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+@media (max-width: 600px) { .panel { padding: 16px; } .actions button { width: 100%; } }

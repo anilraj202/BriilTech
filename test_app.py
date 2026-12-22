@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 from urllib.parse import parse_qs, urlsplit
 
@@ -14,6 +15,7 @@ _tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
 os.environ.update(DB_TYPE="sqlite", DB_PATH=os.path.join(_tmp.name, "test.db"), ADMIN_EMAIL="Boss@example.com",
                   GOOGLE_CLIENT_ID="test-client", GOOGLE_CLIENT_SECRET="test-secret")
 import app  # noqa: E402
+import resume_service  # noqa: E402
 from databaseLib import DBAdapter, DBConfigError  # noqa: E402
 from databaseLib.base import Database  # noqa: E402
 from databaseLib.sqlite import APP_FOLDER, SQLiteDatabase  # noqa: E402
@@ -36,10 +38,10 @@ class SiteTest(unittest.TestCase):
         with app.database.connect() as con:
             con.execute("DELETE FROM users")
 
-    def call(self, method, path, cookie="", **headers):
+    def call(self, method, path, cookie="", body=None, **headers):
         con = http.client.HTTPConnection("0.0.0.0", self.server.server_port, timeout=10)
         self.addCleanup(con.close)
-        con.request(method, path, headers={"Cookie": cookie, **headers})
+        con.request(method, path, body=body, headers={"Cookie": cookie, **headers})
         res = con.getresponse()
         self.addCleanup(res.close)
         cookies = dict(c.split(";")[0].split("=", 1) for c in res.headers.get_all("Set-Cookie", []))
@@ -128,6 +130,46 @@ class SiteTest(unittest.TestCase):
 
     def test_cross_site_post_refused(self):
         self.assertEqual(self.call("POST", "/api/logout", Origin="http://evil.example")[0].status, 403)
+
+    def test_resume_needs_login(self):
+        self.assertEqual(self.call("GET", "/resume")[0].getheader("Location"), "/login")
+        for path in ("/api/resume/pdf", "/api/resume/parse"):
+            self.assertEqual(self.call("POST", path, body=b"{}")[0].status, 401)
+        _, cookie = self.google()
+        self.assertEqual(self.call("GET", "/resume", cookie)[0].status, 200)
+        self.assertIn(b"Download PDF", self.call("GET", "/", cookie)[0].read())
+
+    def test_resume_pdf_and_import(self):
+        _, cookie = self.google()
+        res, _ = self.call("POST", "/api/resume/pdf", cookie, body=json.dumps(
+            {"personal": {"name": "A <b>& <img src='http://x/y.png'/>", "linkedin": "javascript:alert(1)"},
+             "summary": "</para>", "core_skills": ["x"], "experience": [{"position": "p", "achievements": ["a"]}]}))
+        self.assertEqual((res.status, res.getheader("Content-Type")), (200, "application/pdf"))
+        self.assertTrue(res.read().startswith(b"%PDF"))
+        for body, expected in ((b"{", "not a valid"), (b'{"personal": {}}', "enter your name"),
+                               (b'{"personal": {"name": 5}}', "must be text"),
+                               (json.dumps({"personal": {"name": "A"}, "experience": [
+                                   {"position": "p", "achievements": ["word " * 80] * 5}] * 20}).encode(),
+                                "fit on one page")):
+            with self.subTest(body[:30]):
+                res, _ = self.call("POST", "/api/resume/pdf", cookie, body=body)
+                self.assertEqual(res.status, 400)
+                self.assertIn(expected, json.loads(res.read())["error"])
+        res, _ = self.call("POST", "/api/resume/pdf", cookie, **{"Content-Length": str(app.MAX_RESUME_BODY + 1)})
+        self.assertEqual(res.status, 413)
+        md = (Path(app.ROOT) / "cvLib" / "details.md").read_bytes()
+        res, _ = self.call("POST", "/api/resume/parse", cookie, body=md)
+        parsed = json.loads(res.read())
+        self.assertEqual((res.status, parsed["personal"]["name"], len(parsed["experience"])),
+                         (200, "Chandra Bhaskara", 7))
+
+    def test_resume_service_checks_details(self):
+        clean = resume_service.clean_details({"personal": {"name": " A   B "}, "core_skills": "x\n\n y ",
+                                     "education": [{}], "experience": [{"position": "p"}]})
+        self.assertEqual((clean["personal"]["name"], clean["core_skills"], clean["education"]),
+                         ("A B", ["x", "y"], []))
+        with self.assertRaises(resume_service.DetailsError):
+            resume_service.clean_details({"personal": {"name": "A"}, "core_skills": ["x"] * 41})
 
     def test_adapter_routes_by_setting(self):
         chosen = DBAdapter({"DB_TYPE": "SQLite"}).backend

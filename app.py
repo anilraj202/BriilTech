@@ -27,6 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+import resume_service
 from databaseLib import DBAdapter, DBConfigError
 
 ROOT = Path(__file__).resolve().parent
@@ -41,6 +42,7 @@ SESSION_SECONDS = 7 * 24 * 3600
 # Pages ping every 20s, but browsers slow background tabs to about one ping a minute.
 ONLINE_SECONDS = 90
 MAX_BODY = 10_000
+MAX_RESUME_BODY = 60_000  # a filled-in resume form, or a details.md file
 
 STATIC = {
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
@@ -228,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
             if not user:
                 return self.redirect("/login")
             return self.redirect(home) if user["is_admin"] else self.page("home.html")
+        if path == "/resume":
+            return self.page("home.html") if user else self.redirect("/login")
         if path == "/admin":
             if not user:
                 return self.redirect("/login")
@@ -303,21 +307,41 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass  # the browser went away
 
+    def resume_api(self, path, body):
+        if not self.current_user():
+            return self.error(401, "Please log in.")
+        try:
+            if path == "/api/resume/parse":  # a details.md file, turned into form values
+                return self.send_json(resume_service.parse_markdown_text(body.decode("utf-8-sig")))
+            if path == "/api/resume/pdf":
+                details = resume_service.clean_details(json.loads(body))
+                pdf = resume_service.generate_resume_pdf(details)
+                return self.send(200, pdf, "application/pdf", [
+                    ("Content-Disposition", 'attachment; filename="resume.pdf"')])
+        except (ValueError, RecursionError) as e:  # bad JSON or text (UnicodeDecodeError is a ValueError)
+            message = str(e) if isinstance(e, resume_service.DetailsError) else "That is not a valid resume."
+            return self.error(400, message)
+        except ImportError:
+            return self.error(503, "The PDF maker is not installed. Run: pip install -r cvLib/requirements.txt")
+        self.error(404, "Not found.")
+
     def do_POST(self):
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             length = -1
-        if not 0 <= length <= MAX_BODY:
+        path = urlsplit(self.path).path
+        if not 0 <= length <= (MAX_RESUME_BODY if path.startswith("/api/resume/") else MAX_BODY):
             return self.error(413, "Request is too large.")
-        self.rfile.read(length)
+        body = self.rfile.read(length)
 
         # Refuse posts that come from other sites.
         origin = self.headers.get("Origin")
         if origin and urlsplit(origin).netloc != self.headers.get("Host"):
             return self.error(403, "Cross-site request refused.")
 
-        path = urlsplit(self.path).path
+        if path.startswith("/api/resume/"):
+            return self.resume_api(path, body)
         if path == "/api/logout":
             database.delete_session(self.token_hash())
             return self.send_json({"ok": True}, headers=[self.set_cookie("shared_session", "", 0)])
