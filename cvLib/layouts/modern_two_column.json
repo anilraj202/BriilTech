@@ -1,0 +1,79 @@
+{
+  "name": "modern_two_column",
+
+  "page": {
+    "size": "A4",
+    "margin_left_in": 0.08,
+    "margin_right_in": 0.08,
+    "margin_top_in": 0.08,
+    "margin_bottom_in": 0.08
+  },
+
+  "columns": {
+    "sidebar_width_in": 2.2,
+    "main_width_in": 4.8,
+    "sidebar_background": "#764ba2",
+    "sidebar_padding_pt": { "left": 6, "right": 6, "top": 8, "bottom": 8 },
+    "main_padding_pt": { "left": 6, "right": 6, "top": 8, "bottom": 8 },
+    "grid_width_pt": 2,
+    "grid_color": "#cccccc"
+  },
+
+  "colors": {
+    "accent": "#667eea",
+    "text": "#2c3e50",
+    "sidebar_text": "#ffffff",
+    "sidebar_muted": "#f0f0f0",
+    "sidebar_link": "#f0f0f0"
+  },
+
+  "sections": {
+    "sidebar": ["header", "contact", "core_skills", "libraries", "tools_skills", "secondary_skills", "certifications"],
+    "main": ["profile", "education", "experience"]
+  },
+
+  "spacing": {
+    "between_main_sections_in": 0.04,
+    "between_jobs_in": 0.03,
+    "after_main_content_in": 0.03
+  },
+
+  "text": {
+    "bullet": "•",
+    "heading_marker": "▌",
+    "underline_sidebar_headings": true,
+    "titles": {
+      "contact": "CONTACT",
+      "core_skills": "CORE SKILLS",
+      "libraries": "LIBRARIES & FRAMEWORKS",
+      "tools_skills": "TOOLS & CI/CD",
+      "secondary_skills": "SECONDARY SKILLS",
+      "certifications": "CERTIFICATIONS",
+      "profile": "PROFILE",
+      "education": "EDUCATION",
+      "experience": "PROFESSIONAL EXPERIENCE"
+    },
+    "labels": {
+      "mobile": "Mobile",
+      "email": "Email",
+      "linkedin": "LinkedIn",
+      "leetcode": "LeetCode",
+      "profile_link": "View Profile",
+      "certificate_link": "View"
+    }
+  },
+
+  "styles": {
+    "sidebar_name":      { "font": "Helvetica-Bold",    "size_pt": 16,  "leading_pt": 22, "color": "sidebar_text",  "space_after_pt": 1 },
+    "sidebar_full_name": { "font": "Helvetica",         "size_pt": 11,  "leading_pt": 10, "color": "sidebar_muted", "space_after_pt": 5 },
+    "sidebar_title":     { "font": "Helvetica",         "size_pt": 10,  "leading_pt": 9,  "color": "sidebar_muted", "space_after_pt": 6 },
+    "sidebar_heading":   { "font": "Helvetica-Bold",    "size_pt": 8,   "leading_pt": 9,  "color": "sidebar_text",  "space_after_pt": 3, "space_before_pt": 5 },
+    "sidebar_item":      { "font": "Helvetica",         "size_pt": 8,   "leading_pt": 9,  "color": "sidebar_text",  "space_after_pt": 1 },
+    "main_heading":      { "font": "Helvetica-Bold",    "size_pt": 11,  "leading_pt": 12, "color": "accent",        "space_after_pt": 4, "space_before_pt": 2 },
+    "summary":           { "font": "Helvetica",         "size_pt": 9,   "leading_pt": 10, "color": "text",          "space_after_pt": 6, "align": "justify" },
+    "job_position":      { "font": "Helvetica-Bold",    "size_pt": 10,  "leading_pt": 12, "color": "text",          "space_after_pt": 2 },
+    "job_company":       { "font": "Helvetica-Oblique", "size_pt": 9.5, "leading_pt": 12, "color": "accent",        "space_after_pt": 1 },
+    "job_bullet":        { "font": "Helvetica",         "size_pt": 9,   "leading_pt": 10, "color": "text",          "space_after_pt": 1, "left_indent_pt": 10 },
+    "education":         { "font": "Helvetica",         "size_pt": 9.5, "leading_pt": 11, "color": "text",          "space_after_pt": 4 }
+  }
+}

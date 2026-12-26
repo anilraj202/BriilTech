@@ -1,18 +1,14 @@
-"""Resume builder for the web page: checks form details and makes the PDF.
+"""Resume builder for the web page: checks form details and makes the PDF with cvLib/cvbuilder.
 
-It uses cvLib/generate_resume.py exactly as it is (nothing in cvLib is changed).
 The PDF part needs reportlab (pip install -r cvLib/requirements.txt); it is loaded only when used.
 """
 
-import importlib
-import os
 import sys
-import tempfile
+from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlsplit
-from xml.sax.saxutils import escape
 
-CVLIB = Path(__file__).resolve().parent / "cvLib"
+sys.path.append(str(Path(__file__).resolve().parent / "cvLib"))
+import cvbuilder  # noqa: E402
 
 
 # ---------- details that come from a web form ----------
@@ -93,64 +89,20 @@ def clean_details(data):
     return details
 
 
-def _safe(value):
-    """generate_resume.py puts text into markup, so escape what a person typed."""
-    if isinstance(value, str):
-        return escape(value, {'"': "&quot;"})
-    if isinstance(value, list):
-        return [_safe(v) for v in value]
-    if isinstance(value, dict):
-        return {k: _safe(v) for k, v in value.items()}
-    return value
-
-
-def _web_address(url):
-    return url if urlsplit(url).scheme in ("http", "https") else ""  # no javascript: or file: links
-
-
-def _certificate(text):
-    """generate_resume.py reads "Name: https://link"; anything else that looks like it is made plain text."""
-    if ":" in text and "http" in text:
-        name, _, url = text.partition(": ")
-        if url and _web_address(url.replace("&amp;", "&")) and ":" not in name:
-            return text
-        return text.replace(":", " -")  # no colon, so it is shown as plain text
-    return text
-
-
-def _generator():
-    """Load cvLib/generate_resume.py as it is. Raises ImportError if reportlab is missing."""
-    if str(CVLIB) not in sys.path:
-        sys.path.append(str(CVLIB))
-    return importlib.import_module("generate_resume")
+@lru_cache(maxsize=1)
+def _layout():
+    return cvbuilder.load_layout()
 
 
 def parse_markdown_text(text):
     """Turn the text of a details.md file into form values."""
-    generator = _generator()
-    handle, name = tempfile.mkstemp(suffix=".md")
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as f:
-            f.write(text.replace("\r\n", "\n"))
-        return generator.parse_markdown_details(name)
-    finally:
-        os.remove(name)
+    return cvbuilder.resume_to_dict(cvbuilder.parse_details_text(text, escape_markup=False))
 
 
 def generate_resume_pdf(details):
-    """Return the resume as PDF bytes. `details` must come from clean_details()."""
-    generator = _generator()
-    from reportlab.platypus.doctemplate import LayoutError
-    details = _safe(details)
-    for key in ("linkedin", "leetcode"):
-        details["personal"][key] = _web_address(details["personal"][key].replace("&amp;", "&")).replace("&", "&amp;")
-    details["certifications"] = [_certificate(c) for c in details["certifications"]]
-    handle, name = tempfile.mkstemp(suffix=".pdf")
-    os.close(handle)
+    """Return the resume as PDF bytes. `details` must come from clean_details().
+    Raises DetailsError (safe to show) or ImportError (reportlab missing)."""
     try:
-        generator.generate_modern_pdf(details, name)
-        return Path(name).read_bytes()
-    except LayoutError:
-        raise DetailsError("The resume does not fit on one page. Please shorten it.") from None
-    finally:
-        os.remove(name)
+        return cvbuilder.render_pdf(cvbuilder.resume_from_dict(details), _layout())
+    except cvbuilder.CVBuilderError as e:
+        raise DetailsError(str(e)) from None
