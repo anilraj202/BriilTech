@@ -47,6 +47,8 @@ class DBAdapter:
             self.backend = getattr(import_module(f".{module}", __package__), class_name)(settings)
         except NotImplementedError as e:
             raise DBConfigError(str(e)) from None
+        except ImportError as e:  # the database's driver is not installed
+            raise DBConfigError(f"The {db_type} driver is missing ({e}). Install it with pip, see requirements.txt.") from None
 
     def __getattr__(self, name):
         # Called for anything not defined here: pass it to the chosen database.

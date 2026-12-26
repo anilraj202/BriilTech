@@ -175,7 +175,7 @@ class SiteTest(unittest.TestCase):
         chosen = DBAdapter({"DB_TYPE": "SQLite"}).backend
         self.assertIsInstance(chosen, SQLiteDatabase)
         self.assertEqual(chosen.path, APP_FOLDER / "app.db")
-        for name, expected in (("mongo", "MongoDB is not implemented"), ("postgres", "PostgreSQL is not implemented"),
+        for name, expected in (("mongo", "MONGO_URL"), ("postgres", "PostgreSQL is not implemented"),
                                ("oracle", "Unknown DB_TYPE")):
             with self.subTest(name), self.assertRaisesRegex(DBConfigError, expected):
                 DBAdapter({"DB_TYPE": name})
