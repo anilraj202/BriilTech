@@ -9,6 +9,7 @@ const TITLES = { dashboard: "Dashboard", builder: "CV Builder", resumes: "My Res
 let me = null;          // who is logged in
 let saved = [];         // resumes saved on this device: { id, title, status, updated, details }
 let currentId = null;   // the saved resume open in the builder (null = not saved yet)
+let dirty = false;      // the form has changes that are not saved yet
 
 // ---------- who is here ----------
 
@@ -67,6 +68,7 @@ function saveCurrent(status) {
   const details = collect();
   const title = form.elements.resume_title.value.trim() || (details.personal.name ? `${details.personal.name} CV` : "Untitled CV");
   let item = saved.find(r => r.id === currentId);
+  if (item && form.elements.resume_title.value.trim() && title !== item.title) item = null; // a new name means a separate copy
   if (!item) {
     item = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), status: "draft" };
     saved.push(item);
@@ -77,7 +79,9 @@ function saveCurrent(status) {
   else if (item.status === "ready") item.status = "draft"; // changed since it was downloaded
   saved.sort((a, b) => b.updated - a.updated);
   form.elements.resume_title.value = title;
-  return writeSaved();
+  if (!writeSaved()) return false;
+  dirty = false;
+  return true;
 }
 
 function flashSaved(text) {
@@ -184,7 +188,9 @@ function route() {
   if (view === "builder" && arg) {
     if (arg === "new") startNew();
     else openSaved(arg);
-    if (location.hash !== "#/builder") { history.replaceState(null, "", "#/builder"); }
+    history.replaceState(null, "", "#/builder");
+  } else if (view === "builder" && currentId && !dirty) {
+    startNew();  // the last CV is already saved, so the menu's "CV Builder" gives a fresh page, not a copy to overwrite
   }
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + view; });
   document.querySelectorAll("[data-route]").forEach(a => {
@@ -201,6 +207,7 @@ function route() {
 
 function startNew() {
   currentId = null;
+  dirty = false;
   form.reset();
   fill();
   addRowsIfEmpty();
@@ -210,6 +217,7 @@ function openSaved(id) {
   const item = saved.find(r => r.id === id);
   if (!item) { startNew(); return; }
   currentId = id;
+  dirty = false;
   fill(item.details);
   form.elements.resume_title.value = item.title;
   addRowsIfEmpty();
@@ -242,7 +250,7 @@ function addRow(kind, values = {}) {
     const value = values[field.dataset.key] ?? "";
     field.value = Array.isArray(value) ? value.join("\n") : value;
   }
-  row.querySelector(".remove").addEventListener("click", () => row.remove());
+  row.querySelector(".remove").addEventListener("click", () => { row.remove(); dirty = true; });
   $(kind).append(row);
 }
 
@@ -297,9 +305,10 @@ const EXAMPLE = {
   ],
 };
 
-document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => addRow(b.dataset.add)));
-$("example").addEventListener("click", () => fill(EXAMPLE));
-$("clear").addEventListener("click", () => { form.reset(); fill(); addRowsIfEmpty(); });
+form.addEventListener("input", () => { dirty = true; });
+document.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => { addRow(b.dataset.add); dirty = true; }));
+$("example").addEventListener("click", () => { fill(EXAMPLE); dirty = true; });
+$("clear").addEventListener("click", () => { currentId = null; form.reset(); fill(); addRowsIfEmpty(); dirty = false; });  // an empty form is a new CV
 
 $("import").addEventListener("change", async event => {
   const file = event.target.files[0];
@@ -307,7 +316,7 @@ $("import").addEventListener("change", async event => {
   if (!file) return;
   showError("");
   const res = await fetch("/api/resume/parse", { method: "POST", body: await file.text() });
-  if (res.ok) fill(await res.json());
+  if (res.ok) { fill(await res.json()); dirty = true; }
   else showError((await res.json().catch(() => ({}))).error || "Could not read that file.");
 });
 
