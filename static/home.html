@@ -3,21 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home</title>
+<title>CV-generator</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/home.js" defer></script>
 </head>
-<body class="builder">
-<div class="topbar"><div class="topbar-in"><strong class="brand">Resume Builder</strong><span class="muted" id="who"></span><button id="logout" class="secondary">Log out</button></div></div>
-<main class="wide">
-  <header>
-    <div>
-      <h1 id="greeting">Welcome</h1>
-      <p class="muted">Fill in your details and download a polished one-page PDF. <span id="email" hidden></span></p>
-    </div>
-  </header>
+<body class="app">
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <div class="brand-block">CV-generator</div>
+    <nav>
+      <a href="#/dashboard" data-route="dashboard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Dashboard</a>
+      <a href="#/builder" data-route="builder"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>CV Builder</a>
+      <a href="#/resumes" data-route="resumes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>My Resumes</a>
+      <a href="#/templates" data-route="templates"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Templates</a>
+      <hr>
+      <a href="#/settings" data-route="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings</a>
+      <a href="#/help" data-route="help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help &amp; Support</a>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
 
-  <form id="resume" autocomplete="off">
+  <div class="main-col">
+    <header class="appbar">
+      <button class="icon-btn" id="menu-btn" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="crumbs">Workspace / <strong id="crumb">Dashboard</strong></div>
+      <div class="spacer"></div>
+      <details class="user" id="user-menu">
+        <summary aria-label="Account menu"><span class="avatar" id="avatar">CB</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="pop">
+          <div class="who"><b id="user-name">Welcome</b><span class="muted" id="who"></span></div>
+          <button id="logout">Log out</button>
+        </div>
+      </details>
+    </header>
+
+    <main class="content">
+      <section class="view" id="view-dashboard">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard</h1>
+            <p><span id="greeting">Welcome</span>. Create and manage your resumes.</p>
+          </div>
+          <a class="button primary" href="#/builder/new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create New CV</a>
+        </div>
+        <div class="cols">
+          <div class="stack">
+            <section class="panel"><h2>Continue editing</h2><div id="continue"></div></section>
+            <section class="panel"><h2>Recent resumes</h2><div id="recent"></div></section>
+          </div>
+          <section class="panel">
+            <h2>Templates</h2>
+            <div class="tpl-row">
+              <a class="tpl" href="#/builder/new"><span class="thumb"></span>Modern</a>
+              <span class="tpl" aria-disabled="true"><span class="thumb classic"></span>Classic<small>Coming soon</small></span>
+            </div>
+            <div class="more"><a class="link" href="#/templates">Browse templates <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-builder" hidden>
+        <div class="page-head">
+          <div><h1>CV Builder</h1><p>Fill in your details and download a polished one-page PDF.</p></div>
+        </div>
+        <form id="resume" autocomplete="off">
+          <section class="panel">
+            <label>Resume name <span class="muted">(only for you, to find it later)</span>
+              <input name="resume_title" maxlength="80" placeholder="Software Developer CV"></label>
+          </section>
     <div class="tools">
       <label class="button secondary">Import details.md
         <input type="file" id="import" accept=".md,.txt,text/markdown,text/plain" hidden>
@@ -66,10 +119,60 @@
     <button type="button" class="secondary" data-add="experience">+ Add job</button>
 
     </section>
-    <p class="error" id="error" role="alert"></p>
-    <div class="actions"><button type="submit" id="download">Download PDF</button></div>
-  </form>
-</main>
+          <p class="error" id="error" role="alert"></p>
+          <div class="actions">
+            <span class="saved" id="saved" role="status"></span>
+            <button type="button" class="secondary" id="save">Save draft</button>
+            <button type="submit" class="primary" id="download">Download PDF</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="view-resumes" hidden>
+        <div class="page-head">
+          <div><h1>My Resumes</h1><p>Saved on this device.</p></div>
+          <a class="button primary" href="#/builder/new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create New CV</a>
+        </div>
+        <section class="panel"><div id="all"></div></section>
+      </section>
+
+      <section class="view" id="view-templates" hidden>
+        <div class="page-head"><div><h1>Templates</h1><p>Pick a look for your resume.</p></div></div>
+        <section class="panel">
+          <div class="tpl-row">
+            <a class="tpl" href="#/builder/new"><span class="thumb"></span>Modern<small>Two columns, colored sidebar</small></a>
+            <span class="tpl" aria-disabled="true"><span class="thumb classic"></span>Classic<small>Coming soon</small></span>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-settings" hidden>
+        <div class="page-head"><div><h1>Settings</h1><p>Your account and saved data.</p></div></div>
+        <section class="panel">
+          <h2>Account</h2>
+          <p><b id="set-name"></b><br><span class="muted" id="set-email"></span></p>
+          <h2>Saved resumes</h2>
+          <p class="muted">Resumes are saved in this browser only. Clearing them cannot be undone.</p>
+          <button class="danger-btn" id="clear-all">Delete all saved resumes</button>
+        </section>
+      </section>
+
+      <section class="view" id="view-help" hidden>
+        <div class="page-head"><div><h1>Help &amp; Support</h1><p>How to make a resume.</p></div></div>
+        <section class="panel">
+          <ol class="steps">
+            <li>Choose <b>Create New CV</b>, then fill in the sections. Only your name is required.</li>
+            <li>Put one skill or achievement on each line.</li>
+            <li>Add a certificate link as <code>Name: https://…</code>.</li>
+            <li><b>Save draft</b> keeps it in this browser. <b>Download PDF</b> makes the one-page file and marks it Ready.</li>
+            <li>Already have a <code>details.md</code>? Use <b>Import details.md</b> in the builder.</li>
+          </ol>
+          <p class="muted">If the PDF says it does not fit on one page, shorten the longest sections.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
 
 <template id="education-row">
   <fieldset class="row">
